@@ -58,6 +58,10 @@ export const Route = createRootRoute({
         { name: 'twitter:description', content: description },
       ],
       links: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/app-icon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'stylesheet', href: appCss },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
@@ -76,7 +80,7 @@ const ORG_JSONLD = {
   '@type': 'Organization',
   name: 'Metanetsoft',
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.svg`,
+  logo: `${SITE_URL}/icon-512.png`,
   description:
     'Technical consultancy focused on AI, web engineering, mobile apps, scalable architecture, and digital transformation.',
   knowsAbout: [

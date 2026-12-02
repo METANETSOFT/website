@@ -12,6 +12,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
       <Nav />
       <main className="relative z-10 pt-28 pb-24 px-6 md:px-24">
         <article className="legal max-w-3xl mx-auto">
+          <img src="/app-icon.svg" alt="METANETSOFT logo" width={72} height={72} className="h-[72px] w-[72px] mb-6 rounded-[20%] ring-1 ring-white/20" />
           <h1 className="text-4xl md:text-5xl font-headline font-bold tracking-tight mb-3">{title}</h1>
           <p className="mono-label text-xs text-outline mb-10">Last updated: {updated}</p>
           {children}

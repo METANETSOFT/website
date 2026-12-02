@@ -39,9 +39,10 @@ export function Nav() {
   return (
     <nav className="exact-shell-nav fixed top-0 w-full z-50 bg-[#191919]/70 backdrop-blur-md">
       <div className="exact-shell-nav__inner flex justify-between items-center px-8 py-4 max-w-full mx-auto">
-        <div className="text-xl font-bold tracking-tighter text-on-surface font-headline">
+        <a href="/" className="flex items-center gap-3 text-xl font-bold tracking-tighter text-on-surface font-headline">
+          <img src="/app-icon.svg" alt="METANETSOFT logo" width={32} height={32} className="h-8 w-8 rounded-[20%] ring-1 ring-white/20" />
           METANETSOFT
-        </div>
+        </a>
         <div className="hidden md:flex items-center space-x-8">
           <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#architecture">{t('nav.about')}</a>
           <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#architecture">{t('nav.services')}</a>
