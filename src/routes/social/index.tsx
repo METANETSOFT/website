@@ -23,13 +23,15 @@ export const Route = createFileRoute('/social/')({
           ['See where you are posting', 'The name and picture of the connected TikTok account stay on screen while you prepare the post.'],
           ['Choose the audience every time', 'The options come from your own account settings. Nothing is selected for you.'],
           ['Control comments, Duets and Stitches', 'All three are off until you switch them on. Options you disabled in TikTok stay disabled here.'],
+          ['Or finish on your phone', 'Send the video to your TikTok inbox as a draft, then add music or effects in the TikTok app before posting.'],
           ['Disclose promotional content', 'Mark a video as your own brand or as a paid partnership, so TikTok shows the right label.'],
-          ['Follow each post', 'Your recent posts show whether TikTok is processing, has published or has rejected them, and why.'],
+          ['Follow each post', 'Your recent posts show whether TikTok is still processing them, has published them or could not, and why.'],
           ['Your video stays yours', 'We pass the file to TikTok and do not keep a copy. We never add a watermark or logo.'],
         ],
         permissions: [
           ['Read your profile info', 'To show the name and picture of the account you connected.'],
           ['Post content to TikTok', 'To publish a video only when you press Post. We never post on our own.'],
+          ['Upload a draft to TikTok', 'To send a video to your TikTok inbox when you choose to finish it in the TikTok app.'],
         ],
         faq: [
           ['Who can use it?', 'Any business or creator with a TikTok account. You register yourself; you do not need to be a METANETSOFT consulting customer.'],

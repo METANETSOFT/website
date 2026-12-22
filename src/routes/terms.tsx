@@ -15,7 +15,7 @@ function Terms() {
 
       <H>1. The tools</H>
       <UL items={[
-        'METANETSOFT Social lets you upload a video and post it to a TikTok account you have connected.',
+        'METANETSOFT Social lets you upload a video and post it, or send it as a draft, to a TikTok account you have connected.',
         'METANETSOFT Insights shows the profile, statistics and public videos of a TikTok account you have connected.',
         'Both are open to any business or creator and are currently free to use. If we ever introduce paid features, we will tell you first and you will not be charged without agreeing.',
       ]} />

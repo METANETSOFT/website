@@ -105,6 +105,7 @@ export const publishVideo = createServerFn({ method: 'POST' })
       const yes = (k: string) => data.get(k) === 'yes'
       return t.publish(u, {
         accountId: str(data.get('accountId')),
+        draft: yes('draft'),
         caption: str(data.get('caption')),
         privacy: str(data.get('privacy')),
         allowComment: yes('allowComment'),

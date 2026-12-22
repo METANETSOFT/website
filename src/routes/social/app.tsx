@@ -13,9 +13,9 @@ export const Route = createFileRoute('/social/app')({
   component: App,
 })
 
-const PRIVACY: Record<string, string> = { PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends', FOLLOWER_OF_CREATOR: 'Followers', SELF_ONLY: 'Only me' }
-const DONE = ['PUBLISH_COMPLETE', 'FAILED']
-const statusText = (s: string) => (s === 'PUBLISH_COMPLETE' ? 'Posted to TikTok' : s === 'FAILED' ? 'Not posted' : 'TikTok is processing')
+const PRIVACY: Record<string, string> = { PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends', FOLLOWER_OF_CREATOR: 'Followers', SELF_ONLY: 'Only me', DRAFT: 'Draft' }
+const DONE = ['PUBLISH_COMPLETE', 'FAILED', 'SEND_TO_USER_INBOX']
+const statusText = (s: string) => (s === 'PUBLISH_COMPLETE' ? 'Posted to TikTok' : s === 'SEND_TO_USER_INBOX' ? 'Draft waiting in your TikTok inbox' : s === 'FAILED' ? 'Not posted' : 'TikTok is processing')
 type Creator = Extract<Awaited<ReturnType<typeof getCreator>>, { ok: true }>['value']
 type Post = Extract<Awaited<ReturnType<typeof getPosts>>, { ok: true }>['value'][number]
 
@@ -81,9 +81,9 @@ function Workspace({ accountId }: { accountId: string }) {
           <ul className="divide-y divide-outline-variant/40 border-y border-outline-variant/40">
             {posts.map((p) => (
               <li key={p.id} className="py-4 flex flex-wrap justify-between gap-x-8 gap-y-1">
-                <span className="min-w-0 break-words max-w-2xl">{p.caption || 'No caption'}</span>
+                <span className="min-w-0 break-words max-w-2xl">{p.caption || (p.privacy === 'DRAFT' ? 'Video sent as a draft' : 'No caption')}</span>
                 <span className="text-sm text-on-surface-variant">
-                  <span className={p.status === 'FAILED' ? 'text-error' : p.status === 'PUBLISH_COMPLETE' ? 'text-tertiary' : ''}>{statusText(p.status)}{p.reason && ` (${p.reason})`}</span>
+                  <span className={p.status === 'FAILED' ? 'text-error' : DONE.includes(p.status) ? 'text-tertiary' : ''}>{statusText(p.status)}{p.reason && ` (${p.reason})`}</span>
                   {' · '}{PRIVACY[p.privacy] ?? p.privacy}{' · '}{new Date(p.created).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                 </span>
               </li>
@@ -98,6 +98,7 @@ function Workspace({ accountId }: { accountId: string }) {
 function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string; creator: Creator; onPosted: () => Promise<void>; onAgain: () => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [duration, setDuration] = useState(0)
+  const [draft, setDraft] = useState(false)
   const [caption, setCaption] = useState('')
   const [privacy, setPrivacy] = useState('')
   const [allowComment, setAllowComment] = useState(false)
@@ -116,14 +117,14 @@ function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string
   const tooLong = duration > creator.maxDurationSec
   const tooBig = !!file && file.size > 64 * 1024 * 1024
   const discloseIncomplete = disclose && !yourBrand && !branded
-  const canPost = !!file && duration > 0 && !!privacy && !tooLong && !tooBig && !discloseIncomplete && !(branded && privacy === 'SELF_ONLY') && !busy
+  const canPost = !!file && duration > 0 && !tooLong && !tooBig && !busy && (draft || (!!privacy && !discloseIncomplete && !(branded && privacy === 'SELF_ONLY')))
   const policy = (href: string, text: string) => <a className="underline text-on-surface" href={href} target="_blank" rel="noreferrer">{text}</a>
 
   if (postId)
     return (
       <div className={card} role="status">
         <h1 className="text-2xl font-headline font-bold mb-2">Sent to TikTok</h1>
-        <p className="text-on-surface-variant mb-5">It may take a few minutes for the video to be processed and appear on {creator.nickname}'s profile. The result shows in the list below.</p>
+        <p className="text-on-surface-variant mb-5">{draft ? `Open TikTok on your phone as ${creator.nickname} and tap the notification in your inbox to edit and post the video.` : `It may take a few minutes for the video to be processed and appear on ${creator.nickname}'s profile.`} The result shows in the list below.</p>
         <button className={btnQuiet} onClick={onAgain}>Post another video</button>
       </div>
     )
@@ -155,6 +156,19 @@ function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string
           </div>
         </div>
 
+        <fieldset>
+          <legend className="font-semibold mb-2">How do you want to post?</legend>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {([[false, 'Post now', 'Set the caption and audience here and publish to your profile.'], [true, 'Finish in the TikTok app', 'Send a draft to your TikTok inbox to add music or effects there.']] as const).map(([v, title, text]) => (
+              <label key={title} className={`flex gap-3 border p-4 cursor-pointer ${draft === v ? 'border-tertiary' : 'border-outline-variant/60'}`}>
+                <input type="radio" name="how" checked={draft === v} onChange={() => setDraft(v)} className="w-5 h-5 shrink-0 accent-tertiary" />
+                <span><b className="block">{title}</b><span className="text-sm text-on-surface-variant">{text}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {!draft && <>
         <label className="block">
           <span className="block font-semibold mb-2">Caption</span>
           <textarea value={caption} maxLength={2200} rows={4} onChange={(e) => setCaption(e.target.value)} className={field} />
@@ -200,6 +214,7 @@ function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string
           By posting, you agree to TikTok's {branded && <>{policy('https://www.tiktok.com/legal/page/global/bc-policy/en', 'Branded Content Policy')} and </>}
           {policy('https://www.tiktok.com/legal/page/global/music-usage-confirmation/en', 'Music Usage Confirmation')}.
         </p>
+        </>}
 
         <div>
           <button
@@ -212,6 +227,7 @@ function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string
               const fd = new FormData()
               fd.set('video', file)
               fd.set('accountId', accountId)
+              if (draft) fd.set('draft', 'yes')
               fd.set('caption', caption)
               fd.set('privacy', privacy)
               fd.set('duration', String(duration))
@@ -228,7 +244,7 @@ function Composer({ accountId, creator, onPosted, onAgain }: { accountId: string
               setBusy(false)
             }}
           >
-            {busy ? 'Sending to TikTok…' : 'Post to TikTok'}
+            {busy ? 'Sending to TikTok…' : draft ? 'Send draft to TikTok' : 'Post to TikTok'}
           </button>
           <ErrorText>{error}</ErrorText>
         </div>

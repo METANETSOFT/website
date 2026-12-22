@@ -10,7 +10,7 @@ import nodemailer from 'nodemailer'
 
 export type AppId = 'social' | 'insights'
 export const SCOPES: Record<AppId, string[]> = {
-  social: ['user.info.basic', 'video.publish'],
+  social: ['user.info.basic', 'video.publish', 'video.upload'],
   insights: ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'],
 }
 const API = 'https://open.tiktokapis.com'
@@ -329,6 +329,7 @@ const MESSAGES: Record<string, string> = {
   rate_limit_exceeded: 'TikTok is receiving too many requests. Please try again in a minute.',
   spam_risk_too_many_posts: 'This account has reached the daily number of posts TikTok allows. Please try again tomorrow.',
   spam_risk_user_banned_from_posting: 'TikTok does not currently allow this account to post.',
+  too_many_pending_share: 'This account already has the maximum number of drafts waiting in TikTok. Finish or delete some of them first.',
   spam_risk_too_many_pending_share: 'This account has too many posts waiting on TikTok. Please try again later.',
   reached_active_user_cap: 'TikTok has reached its daily limit for new posts from this tool. Please try again tomorrow.',
   unaudited_client_can_only_post_to_private_accounts: 'TikTok only accepts posts from this tool to private accounts at the moment.',
@@ -366,6 +367,8 @@ export async function creator(user: User, accountId: string) {
 }
 export interface PostInput {
   accountId: string
+  /** Send to the creator's TikTok inbox to finish there, instead of posting directly. */
+  draft: boolean
   caption: string
   privacy: string
   allowComment: boolean
@@ -382,13 +385,14 @@ export async function publish(user: User, p: PostInput): Promise<string> {
   if (p.video.length === 0 || p.video.length > MAX_VIDEO_BYTES) throw new UserError('Choose a video of up to 64 MB.')
   if (p.video.subarray(4, 8).toString('latin1') !== 'ftyp') throw new UserError('Choose an MP4 or MOV video.')
   if (p.caption.length > 2200) throw new UserError('The caption can have up to 2,200 characters.')
+  const size = p.video.length
+  const source_info = { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 }
+  if (p.draft) return send(a, p, '/v2/post/publish/inbox/video/init/', { source_info })
   const c = await creator(user, p.accountId) // fresh settings, as TikTok requires before every post
   if (!c.privacyOptions.includes(p.privacy)) throw new UserError('Choose who can view this video.')
   if (p.brandedContent && p.privacy === 'SELF_ONLY') throw new UserError('Branded content visibility cannot be set to private.')
   if (p.durationSec > c.maxDurationSec) throw new UserError(`This account can post videos of up to ${c.maxDurationSec} seconds.`)
-  const size = p.video.length
-  const token = await accessToken(own(user, p.accountId, 'social'))
-  const data = await request(token, '/v2/post/publish/video/init/', {
+  return send(a, p, '/v2/post/publish/video/init/', {
     post_info: {
       title: p.caption,
       privacy_level: p.privacy,
@@ -398,8 +402,12 @@ export async function publish(user: User, p: PostInput): Promise<string> {
       brand_organic_toggle: p.yourBrand,
       brand_content_toggle: p.brandedContent,
     },
-    source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 },
+    source_info,
   })
+}
+async function send(a: AccountRow, p: PostInput, path: string, body: unknown): Promise<string> {
+  const size = p.video.length
+  const data = await request(await accessToken(own({ id: a.user_id, email: '' }, a.id)), path, body)
   const up = await fetch(data.upload_url, {
     method: 'PUT',
     headers: { 'Content-Type': p.video.subarray(8, 10).toString('latin1') === 'qt' ? 'video/quicktime' : 'video/mp4', 'Content-Length': String(size), 'Content-Range': `bytes 0-${size - 1}/${size}` },
@@ -408,7 +416,7 @@ export async function publish(user: User, p: PostInput): Promise<string> {
   })
   if (!up.ok) throw new UserError('The video could not be sent to TikTok. Please try again.')
   const postId = id()
-  db().prepare('INSERT INTO posts (id, account_id, publish_id, caption, privacy, status, created) VALUES (?, ?, ?, ?, ?, ?, ?)').run(postId, a.id, data.publish_id, p.caption, p.privacy, 'PROCESSING_UPLOAD', Date.now())
+  db().prepare('INSERT INTO posts (id, account_id, publish_id, caption, privacy, status, created) VALUES (?, ?, ?, ?, ?, ?, ?)').run(postId, a.id, data.publish_id, p.draft ? '' : p.caption, p.draft ? 'DRAFT' : p.privacy, 'PROCESSING_UPLOAD', Date.now())
   return postId
 }
 export async function postStatus(user: User, postId: string) {
