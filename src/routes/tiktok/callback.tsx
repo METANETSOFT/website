@@ -1,38 +1,22 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { LegalPage, P } from '../../components/legal'
+import { Page } from '../../components/tools-ui'
+import { finishConnect } from '../../lib/tools-fns'
 
-// GameClipFactory OAuth callback. When the operator started the login from /tiktok/publisher the
-// state cookie matches and the code is exchanged server-side; otherwise the page only explains itself.
-const finishLogin = createServerFn({ method: 'GET' })
-  .validator((d: { code?: string; state?: string; error?: string }) => d)
-  .handler(async ({ data }) => {
-    if (!data.code) return { done: false, error: data.error ?? '' }
-    const { getCookie, deleteCookie } = await import('@tanstack/react-start/server')
-    const t = await import('../../server/tiktok')
-    if (!t.validSession(getCookie('gcf_session'))) return { done: false, error: '' }
-    if (!data.state || data.state !== getCookie('gcf_oauth_state')) return { done: false, error: 'state_mismatch' }
-    deleteCookie('gcf_oauth_state', { path: '/' })
-    try {
-      await t.exchangeCode(data.code)
-      return { done: true, error: '' }
-    } catch (e) {
-      return { done: false, error: (e as Error).message }
-    }
-  })
-
+// OAuth redirect target of METANETSOFT Social and METANETSOFT Insights.
 export const Route = createFileRoute('/tiktok/callback')({
-  head: () => ({ meta: [{ title: 'TikTok authorization | METANETSOFT' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'TikTok connection | METANETSOFT' }, { name: 'robots', content: 'noindex' }] }),
   validateSearch: (s: Record<string, unknown>) => ({
-    code: typeof s.code === 'string' ? s.code : undefined,
-    state: typeof s.state === 'string' ? s.state : undefined,
-    error: typeof s.error === 'string' ? s.error : undefined,
+    // The router parses numeric-looking values as numbers, so convert them back.
+    code: s.code === undefined ? undefined : String(s.code),
+    state: s.state === undefined ? undefined : String(s.state),
+    error: s.error === undefined ? undefined : String(s.error),
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
-    const r = await finishLogin({ data: deps })
-    if (r.done) throw redirect({ to: '/tiktok/publisher' })
-    return r
+    if (!deps.state) return { error: '' }
+    const r = await finishConnect({ data: deps })
+    if (r.ok) throw redirect({ href: `/${r.value}/app` })
+    return { error: r.error }
   },
   component: Callback,
 })
@@ -40,12 +24,10 @@ export const Route = createFileRoute('/tiktok/callback')({
 function Callback() {
   const { error } = Route.useLoaderData()
   return (
-    <LegalPage title="TikTok authorization" updated="18 November 2026">
-      {error ? (
-        <P>TikTok authorization could not be completed ({error}). Return to the GameClipFactory publisher and try again.</P>
-      ) : (
-        <P>This page receives the authorization response for METANETSOFT's GameClipFactory TikTok integration. If you just authorized the app, you can close this page.</P>
-      )}
-    </LegalPage>
+    <Page>
+      <h1 className="text-3xl font-headline font-bold mb-3">{error ? 'TikTok was not connected' : 'TikTok connection'}</h1>
+      <p className="text-on-surface-variant mb-6">{error || 'TikTok sends you to this page after you approve a connection. Open one of the tools to start.'}</p>
+      <p className="flex gap-6"><a className="underline" href="/social/app">Open Social</a><a className="underline" href="/insights/app">Open Insights</a></p>
+    </Page>
   )
 }

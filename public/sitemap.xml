@@ -1116,4 +1116,9 @@
     <xhtml:link rel="alternate" hreflang="ms" href="https://metanetsoft.com/?locale=ms"/>
     <xhtml:link rel="alternate" hreflang="el" href="https://metanetsoft.com/?locale=el"/>
   </url>
+  <url><loc>https://metanetsoft.com/social</loc></url>
+  <url><loc>https://metanetsoft.com/insights</loc></url>
+  <url><loc>https://metanetsoft.com/privacy</loc></url>
+  <url><loc>https://metanetsoft.com/terms</loc></url>
+  <url><loc>https://metanetsoft.com/data-deletion</loc></url>
 </urlset>

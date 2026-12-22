@@ -34,6 +34,19 @@ export function LocaleSwitcher() {
   )
 }
 
+// Tools and legal links stay visible at every width, without opening a menu.
+function NavLinks() {
+  const t = useT()
+  return (
+    <>
+      <a className="hover:text-tertiary" href="/social">Social</a>
+      <a className="hover:text-tertiary" href="/insights">Insights</a>
+      <a className="hover:text-tertiary" href="/privacy">{t('footer.privacy')}</a>
+      <a className="hover:text-tertiary" href="/terms">{t('footer.terms')}</a>
+    </>
+  )
+}
+
 export function Nav() {
   const t = useT()
   return (
@@ -48,12 +61,18 @@ export function Nav() {
           <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#architecture">{t('nav.services')}</a>
           <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#portfolio">{t('nav.projects')}</a>
         </div>
+        <div className="hidden xl:flex items-center gap-6 text-sm text-on-surface-variant">
+          <NavLinks />
+        </div>
         <div className="exact-shell-nav__actions flex items-center gap-6">
           <LocaleSwitcher />
           <a className="px-6 py-2 bg-primary text-on-primary font-headline font-bold uppercase tracking-tighter hover:scale-95 duration-200 transition-transform inline-block" href="/#contact">
             {t('nav.contact')}
           </a>
         </div>
+      </div>
+      <div className="xl:hidden flex flex-wrap gap-x-5 gap-y-1 px-8 pb-3 text-sm text-on-surface-variant">
+        <NavLinks />
       </div>
     </nav>
   )
@@ -70,7 +89,9 @@ export function Footer() {
           <div className="text-lg font-black text-on-surface font-headline mb-2">{t('footer.brand')}</div>
           <p className="font-headline text-xs tracking-widest text-outline">{t('footer.tagline')}</p>
         </div>
-        <div className="footer-links flex gap-8">
+        <div className="footer-links flex flex-wrap justify-center gap-x-8 gap-y-3">
+          <a className={link} href="/social">METANETSOFT Social</a>
+          <a className={link} href="/insights">METANETSOFT Insights</a>
           <a className={link} href="/privacy">{t('footer.privacy')}</a>
           <a className={link} href="/terms">{t('footer.terms')}</a>
           <a className={link} href="https://www.linkedin.com/company/122004088/" target="_blank" rel="noreferrer">{t('footer.linkedin')}</a>

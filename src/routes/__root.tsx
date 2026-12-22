@@ -1,6 +1,7 @@
 import {
   HeadContent,
   Scripts,
+  useLocation,
   createRootRoute,
 } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
@@ -104,11 +105,12 @@ const WEBSITE_JSONLD = {
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale } = Route.useLoaderData()
   const code = locale as LocaleCode
+  const path = useLocation({ select: (l) => l.pathname })
   return (
     <html lang={code} dir={isRTL(code) ? 'rtl' : 'ltr'}>
       <head>
         <HeadContent />
-        <link rel="canonical" href={canonicalFor(code)} />
+        <link rel="canonical" href={path === '/' ? canonicalFor(code) : `${SITE_URL}${path}`} />
         <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/`} />
         {SUPPORTED_LOCALES.map((c) => (
           <link key={c} rel="alternate" hrefLang={c} href={`${SITE_URL}/?locale=${c}`} />

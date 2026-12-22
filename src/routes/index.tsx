@@ -51,6 +51,23 @@ function Home() {
           </div>
         </section>
 
+        {/* Public tools */}
+        <section id="tools" className="py-24 px-8 md:px-24">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-headline font-bold tracking-tighter mb-4">Tools for your TikTok account</h2>
+          <p className="text-lg text-on-surface-variant mb-10 max-w-2xl">Free online tools from METANETSOFT, open to every business and creator.</p>
+          <div className="grid md:grid-cols-2 gap-10">
+            {([
+              ['/social', 'METANETSOFT Social', 'Upload a video, choose who can see it and post it to your own TikTok account from any browser.'],
+              ['/insights', 'METANETSOFT Insights', 'Compare the views, likes, comments and shares of your public TikTok videos in one table.'],
+            ] as const).map(([href, name, text]) => (
+              <a key={href} href={href} className="block border-t border-outline-variant hover:border-tertiary pt-6 transition-colors">
+                <h3 className="text-2xl font-headline font-bold mb-2">{name}</h3>
+                <p className="text-on-surface-variant leading-relaxed">{text}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* About / Architecture */}
         <section id="architecture" className="py-32 px-8 md:px-24 bg-surface">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-16">

@@ -8,8 +8,15 @@ export const Route = createFileRoute('/data-deletion')({
 
 function DataDeletion() {
   return (
-    <LegalPage title="User Data Deletion" updated="28 September 2026">
-      <P>You can ask {COMPANY} to delete any data we hold about you that we received through Facebook, Instagram, Threads, TikTok or YouTube (for example a comment or message you sent to one of our accounts).</P>
+    <LegalPage title="User Data Deletion" updated="22 December 2026">
+      <H>METANETSOFT Social and Insights</H>
+      <UL items={[
+        <>To delete one TikTok connection, open the tool and choose "Disconnect". The connection and its post history are deleted immediately, and we ask TikTok to revoke the permission.</>,
+        <>To delete everything, open <a className="text-primary underline" href="/account">your account</a> and choose "Delete my account". This takes effect immediately.</>,
+        'Videos you have already posted stay on TikTok until you delete them there.',
+      ]} />
+      <H>Other data</H>
+      <P>You can also ask {COMPANY} to delete any data we hold about you that we received through Facebook, Instagram, Threads, TikTok or YouTube (for example a comment or message you sent to a channel we run).</P>
       <H>How to request deletion</H>
       <UL items={[
         <>Email <Mail /> with the subject "Data deletion request".</>,
@@ -24,7 +31,7 @@ function DataDeletion() {
         'Threads: Settings > Account > Website permissions > Remove.',
         'TikTok: Settings and privacy > Security > Manage app permissions > Remove access.',
       ]} />
-      <P>When access is removed, we delete the stored access tokens and related account data within 30 days.</P>
+      <P>Removing access on the platform stops the app from using your account. To also delete what we stored, disconnect it in the tool or email us; we complete email requests within 30 days.</P>
     </LegalPage>
   )
 }
