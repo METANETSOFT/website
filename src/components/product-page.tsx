@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Page, btn, btnQuiet } from './tools-ui'
 import { COMPANY, COMPANY_NO, Mail } from './legal'
+import { SITE_URL } from '../i18n/seo'
 
 export interface Product {
   name: string
@@ -14,10 +15,39 @@ export interface Product {
   faq: [string, string][]
 }
 
+/** Only repeats what the page itself says: a free web tool, its features and its questions. */
+function productJsonLd(p: Product) {
+  const url = SITE_URL + p.appPath.replace(/\/app$/, '')
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication', name: p.name, url, description: p.lead,
+        applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)',
+        featureList: p.features.map(([t]) => t),
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'METANETSOFT', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: p.name, item: url },
+        ],
+      },
+    ],
+  }
+}
+
 export function ProductPage({ p }: { p: Product }) {
   const signup = `/account/signup?next=${encodeURIComponent(p.appPath)}`
   return (
     <Page wide>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(p)) }} />
       <section className="grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center mb-24">
         <div>
           <p className="flex items-center gap-3 font-headline font-bold text-lg mb-6">

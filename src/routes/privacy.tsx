@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { LegalPage, H, P, UL, Mail, COMPANY, COMPANY_NO, ADDRESS } from '../components/legal'
 
 export const Route = createFileRoute('/privacy')({
-  head: () => ({ meta: [{ title: 'Privacy Policy | METANETSOFT' }, { name: 'description', content: 'How METANETSOFT LTD collects, uses and protects data in METANETSOFT Social, METANETSOFT Insights and on metanetsoft.com, including data from TikTok, Meta and Google/YouTube APIs.' }] }),
+  head: () => ({ meta: [{ title: 'Privacy Policy | METANETSOFT' }, { name: 'description', content: 'How METANETSOFT LTD collects, uses and protects your data in Social, Insights and on metanetsoft.com, including TikTok, Meta and Google API data.' }, { property: 'og:title', content: 'Privacy Policy | METANETSOFT' }, { property: 'og:description', content: 'How METANETSOFT LTD collects, uses and protects your data in Social, Insights and on metanetsoft.com, including TikTok, Meta and Google API data.' }] }),
   component: Privacy,
 })
 

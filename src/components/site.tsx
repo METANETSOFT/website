@@ -2,7 +2,12 @@ import { useEffect, useRef } from 'react'
 import { useT, useLocale } from '../i18n/react'
 import { SUPPORTED_LOCALES, LOCALE_CONFIGS } from '../i18n/locales'
 import { LOCALE_COOKIE } from '../i18n/detect'
+import { homePath } from '../i18n/seo'
 import type { LocaleCode } from '../i18n/types'
+
+function rememberLocale(code: LocaleCode) {
+  document.cookie = `${LOCALE_COOKIE}=${code}; path=/; max-age=31536000; samesite=lax`
+}
 
 export function LocaleSwitcher() {
   const locale = useLocale()
@@ -17,9 +22,11 @@ export function LocaleSwitcher() {
           aria-label="Language"
           defaultValue={locale}
           onChange={(e) => {
-            const next = e.target.value
-            document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
-            window.location.reload()
+            const next = e.target.value as LocaleCode
+            rememberLocale(next)
+            // Home pages have one address per language; the rest re-render in place.
+            if (window.location.pathname === homePath(locale)) window.location.assign(homePath(next))
+            else window.location.reload()
           }}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         >
@@ -49,24 +56,25 @@ function NavLinks() {
 
 export function Nav() {
   const t = useT()
+  const home = homePath(useLocale())
   return (
     <nav className="exact-shell-nav fixed top-0 w-full z-50 bg-[#191919]/70 backdrop-blur-md">
       <div className="exact-shell-nav__inner flex justify-between items-center px-8 py-4 max-w-full mx-auto">
-        <a href="/" className="flex items-center gap-3 text-xl font-bold tracking-tighter text-on-surface font-headline">
+        <a href={home} className="flex items-center gap-3 text-xl font-bold tracking-tighter text-on-surface font-headline">
           <img src="/app-icon.svg" alt="METANETSOFT logo" width={32} height={32} className="h-8 w-8 rounded-[20%] ring-1 ring-white/20" />
           METANETSOFT
         </a>
         <div className="hidden md:flex items-center space-x-8">
-          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#architecture">{t('nav.about')}</a>
-          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#architecture">{t('nav.services')}</a>
-          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href="/#portfolio">{t('nav.projects')}</a>
+          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href={`${home}#architecture`}>{t('nav.about')}</a>
+          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href={`${home}#architecture`}>{t('nav.services')}</a>
+          <a className="font-headline uppercase tracking-tighter text-outline hover:text-tertiary transition-colors duration-300" href={`${home}#portfolio`}>{t('nav.projects')}</a>
         </div>
         <div className="hidden xl:flex items-center gap-6 text-sm text-on-surface-variant">
           <NavLinks />
         </div>
         <div className="exact-shell-nav__actions flex items-center gap-6">
           <LocaleSwitcher />
-          <a className="px-6 py-2 bg-primary text-on-primary font-headline font-bold uppercase tracking-tighter hover:scale-95 duration-200 transition-transform inline-block" href="/#contact">
+          <a className="px-6 py-2 bg-primary text-on-primary font-headline font-bold uppercase tracking-tighter hover:scale-95 duration-200 transition-transform inline-block" href={`${home}#contact`}>
             {t('nav.contact')}
           </a>
         </div>
@@ -98,6 +106,17 @@ export function Footer() {
           <a className={link} href="https://github.com/METANETSOFT" target="_blank" rel="noreferrer">{t('footer.github')}</a>
         </div>
       </div>
+      <nav aria-label="Languages" className="px-12 pb-12">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-outline">
+          {SUPPORTED_LOCALES.map((code) => (
+            <li key={code}>
+              <a className="hover:text-on-surface" href={homePath(code)} hrefLang={code} lang={code} onClick={() => rememberLocale(code)}>
+                {LOCALE_CONFIGS[code].nativeName}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </footer>
   )
 }

@@ -1,0 +1,11 @@
+# METANETSOFT
+
+> Technical consultancy for AI and automation, web design, engineering and SEO, and mobile app development. METANETSOFT LTD, company no. 17376914, London, United Kingdom. Contact: info@metanetsoft.com
+
+## Pages
+- [Home](https://metanetsoft.com/): services, projects and contact form, in 30 languages (for example https://metanetsoft.com/tr and https://metanetsoft.com/de)
+- [METANETSOFT Social](https://metanetsoft.com/social): free web tool to upload a video and post it to your own TikTok account
+- [METANETSOFT Insights](https://metanetsoft.com/insights): free web tool that compares views, likes, comments and shares of your public TikTok videos
+- [Privacy Policy](https://metanetsoft.com/privacy)
+- [Terms of Service](https://metanetsoft.com/terms)
+- [Data deletion](https://metanetsoft.com/data-deletion)

@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { LegalPage, H, P, UL, Mail, COMPANY, COMPANY_NO, ADDRESS } from '../components/legal'
 
 export const Route = createFileRoute('/terms')({
-  head: () => ({ meta: [{ title: 'Terms of Service | METANETSOFT' }, { name: 'description', content: 'Terms for METANETSOFT Social, METANETSOFT Insights and metanetsoft.com.' }] }),
+  head: () => ({ meta: [{ title: 'Terms of Service | METANETSOFT' }, { name: 'description', content: 'The terms that apply when you use METANETSOFT Social, METANETSOFT Insights and metanetsoft.com, provided by METANETSOFT LTD.' }, { property: 'og:title', content: 'Terms of Service | METANETSOFT' }, { property: 'og:description', content: 'The terms that apply when you use METANETSOFT Social, METANETSOFT Insights and metanetsoft.com, provided by METANETSOFT LTD.' }] }),
   component: Terms,
 })
 

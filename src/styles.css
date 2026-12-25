@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Scan only src/. Without this Tailwind also reads .output/ in the Docker build (no
+   .gitignore there), so the server links a stylesheet name the client never wrote. */
+@import "tailwindcss" source("./");
+@import "./fonts.css";
 
 /* Metanetsoft design tokens (ported from legacy tailwind.config.cjs). */
 @theme {
@@ -26,9 +29,9 @@
   --color-outline-variant: #484848;
   --color-error: #ee7d77;
 
-  --font-headline: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -51,7 +54,7 @@
 }
 
 @utility mono-label {
-  font-family: "Space Grotesk", ui-monospace, monospace;
+  font-family: "Space Grotesk Variable", "Space Grotesk", ui-monospace, monospace;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }

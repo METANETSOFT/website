@@ -4,57 +4,49 @@ import {
   useLocation,
   createRootRoute,
 } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { getRequestHeader, getCookie } from '@tanstack/react-start/server'
 import type { ReactNode } from 'react'
 import { Toaster } from 'sonner'
 import appCss from '../styles.css?url'
-import { I18nProvider } from '../i18n/react'
+import { I18nProvider, textAt } from '../i18n/react'
 import { dictFor } from '../i18n/all'
-import { pickLocale, LOCALE_COOKIE } from '../i18n/detect'
-import { isRTL, SUPPORTED_LOCALES } from '../i18n/locales'
+import { detectLocale } from '../i18n/server'
+import { SITE_URL, homePath, homeTitle, localeFromPath } from '../i18n/seo'
+import { isRTL, LOCALE_CONFIGS, SUPPORTED_LOCALES } from '../i18n/locales'
+import { ADDRESS_PARTS, COMPANY, COMPANY_NO, CONTACT } from '../components/legal'
+import { NotFound } from '../components/not-found'
 import type { LocaleCode } from '../i18n/types'
 
-const SITE_URL = 'https://metanetsoft.com'
-
-// SSR locale detection: cookie (explicit switch) → Accept-Language → 'en'.
-const detectLocale = createServerFn({ method: 'GET' }).handler((): LocaleCode => {
-  const cookie = getCookie(LOCALE_COOKIE)
-  const acceptLanguage = getRequestHeader('accept-language')
-  return pickLocale(cookie ?? null, acceptLanguage ?? null)
-})
-
-function canonicalFor(locale: LocaleCode): string {
-  return locale === 'en' ? `${SITE_URL}/` : `${SITE_URL}/?locale=${locale}`
-}
+const absolute = (path: string) => `${SITE_URL}${path}`
 
 export const Route = createRootRoute({
-  loader: async () => ({ locale: await detectLocale() }),
+  loader: async ({ location }) => ({
+    // A language address decides on its own; other pages follow the visitor.
+    locale: localeFromPath(location.pathname) ?? (await detectLocale()),
+  }),
+  notFoundComponent: NotFound,
   head: ({ loaderData }) => {
     const locale = (loaderData?.locale ?? 'en') as LocaleCode
     const dict = dictFor(locale)
-    const title = dict.meta?.pageTitle ?? 'Metanetsoft'
-    const description =
-      dict.meta?.pageDescription ??
-      'Technical consultancy focused on AI, web engineering, mobile apps, scalable architecture, and digital transformation.'
-    const url = canonicalFor(locale)
+    const title = homeTitle(locale)
+    const description = textAt(dict, 'meta.pageDescription')
     return {
       meta: [
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { title },
         { name: 'description', content: description },
-        { name: 'robots', content: 'index, follow' },
+        { name: 'robots', content: 'index, follow, max-image-preview:large' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'Metanetsoft' },
         { property: 'og:title', content: title },
         { property: 'og:description', content: description },
-        { property: 'og:url', content: url },
         { property: 'og:locale', content: locale.replace('-', '_') },
-        { property: 'og:image', content: `${SITE_URL}/og-image.svg` },
-        { property: 'og:image:type', content: 'image/svg+xml' },
+        { property: 'og:image', content: `${SITE_URL}/og-image.png` },
+        { property: 'og:image:type', content: 'image/png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:image', content: `${SITE_URL}/og-image.svg` },
+        { name: 'twitter:image', content: `${SITE_URL}/og-image.png` },
         { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: description },
       ],
@@ -64,65 +56,67 @@ export const Route = createRootRoute({
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'stylesheet', href: appCss },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap',
-        },
+        { rel: 'preload', href: '/fonts/space-grotesk-latin-wght-normal.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       ],
     }
   },
   shellComponent: RootDocument,
 })
 
+const ORG_ID = `${SITE_URL}/#organization`
 const ORG_JSONLD = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'Metanetsoft',
-  url: SITE_URL,
-  logo: `${SITE_URL}/icon-512.png`,
-  description:
-    'Technical consultancy focused on AI, web engineering, mobile apps, scalable architecture, and digital transformation.',
-  knowsAbout: [
-    'Artificial Intelligence',
-    'Web Development',
-    'Mobile Applications',
-    'Cloud Architecture',
-    'Digital Transformation',
-  ],
+  '@id': ORG_ID,
+  name: 'METANETSOFT',
+  legalName: COMPANY,
+  url: absolute('/'),
+  logo: { '@type': 'ImageObject', url: absolute('/icon-512.png'), width: 512, height: 512 },
+  image: absolute('/og-image.png'),
+  email: CONTACT,
+  identifier: { '@type': 'PropertyValue', propertyID: 'Companies House', value: COMPANY_NO },
+  address: { '@type': 'PostalAddress', ...ADDRESS_PARTS },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: CONTACT },
   areaServed: 'Worldwide',
   sameAs: ['https://github.com/METANETSOFT', 'https://www.linkedin.com/company/122004088/'],
 }
-const WEBSITE_JSONLD = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Metanetsoft',
-  url: SITE_URL,
-  inLanguage: SUPPORTED_LOCALES,
+
+/** Structured data of the home page, in the language of the page. */
+function homeJsonLd(locale: LocaleCode) {
+  const dict = dictFor(locale)
+  const description = textAt(dict, 'meta.pageDescription')
+  const url = absolute(homePath(locale))
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { ...ORG_JSONLD, description },
+      { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'METANETSOFT', url: absolute('/'), publisher: { '@id': ORG_ID }, inLanguage: SUPPORTED_LOCALES },
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: homeTitle(locale), description, inLanguage: locale, isPartOf: { '@id': `${SITE_URL}/#website` }, about: { '@id': ORG_ID } },
+      ...['ai', 'web', 'mobile'].map((s) => ({
+        '@type': 'Service', name: textAt(dict, `services.${s}.title`), description: textAt(dict, `services.${s}.description`), provider: { '@id': ORG_ID }, areaServed: 'Worldwide', inLanguage: locale,
+      })),
+    ],
+  }
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
   const { locale } = Route.useLoaderData()
   const code = locale as LocaleCode
-  const path = useLocation({ select: (l) => l.pathname })
+  const path = useLocation({ select: (l) => l.pathname.replace(/(.)\/$/, '$1') })
+  const isHome = localeFromPath(path) !== null
+  const url = absolute(path)
+  const jsonLd = isHome ? homeJsonLd(code) : { '@context': 'https://schema.org', ...ORG_JSONLD }
   return (
     <html lang={code} dir={isRTL(code) ? 'rtl' : 'ltr'}>
       <head>
         <HeadContent />
-        <link rel="canonical" href={path === '/' ? canonicalFor(code) : `${SITE_URL}${path}`} />
-        <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/`} />
-        {SUPPORTED_LOCALES.map((c) => (
-          <link key={c} rel="alternate" hrefLang={c} href={`${SITE_URL}/?locale=${c}`} />
-        ))}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSONLD) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSONLD) }}
-        />
+        <link rel="canonical" href={url} />
+        <meta property="og:url" content={url} />
+        {isHome && <link rel="alternate" hrefLang="x-default" href={absolute('/')} />}
+        {isHome &&
+          SUPPORTED_LOCALES.map((c) => (
+            <link key={c} rel="alternate" hrefLang={LOCALE_CONFIGS[c].code} href={absolute(homePath(c))} />
+          ))}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
         <I18nProvider locale={code} dict={dictFor(code)}>

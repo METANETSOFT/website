@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { LegalPage, H, P, UL, Mail, COMPANY } from '../components/legal'
 
 export const Route = createFileRoute('/data-deletion')({
-  head: () => ({ meta: [{ title: 'Data Deletion Instructions | METANETSOFT' }] }),
+  head: () => ({ meta: [{ title: 'Data Deletion Instructions | METANETSOFT' }, { name: 'description', content: 'How to delete your METANETSOFT account and the data connected to it, and how to disconnect TikTok, Meta or Google access.' }, { property: 'og:title', content: 'Data Deletion Instructions | METANETSOFT' }, { property: 'og:description', content: 'How to delete your METANETSOFT account and the data connected to it, and how to disconnect TikTok, Meta or Google access.' }] }),
   component: DataDeletion,
 })
 

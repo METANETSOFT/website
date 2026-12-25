@@ -34,12 +34,15 @@ export function useDir(): 'rtl' | 'ltr' {
   return isRTL(useContext(I18nContext).locale) ? 'rtl' : 'ltr'
 }
 
+/** Text at a dotted key ('services.ai.title'); the key itself when it is missing. */
+export function textAt(dict: TranslationDict, key: string): string {
+  const value = key
+    .split('.')
+    .reduce<unknown>((o, k) => (o == null ? undefined : (o as any)[k]), dict)
+  return typeof value === 'string' ? value : key
+}
+
 export function useT() {
   const { dict } = useContext(I18nContext)
-  return (key: string): string => {
-    const value = key
-      .split('.')
-      .reduce<unknown>((o, k) => (o == null ? undefined : (o as any)[k]), dict)
-    return typeof value === 'string' ? value : key
-  }
+  return (key: string): string => textAt(dict, key)
 }

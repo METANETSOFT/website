@@ -4,6 +4,12 @@ import { Nav, Footer } from './site'
 export const COMPANY = 'METANETSOFT LTD'
 export const COMPANY_NO = '17376914'
 export const ADDRESS = '102 Rookery Court, 80 Ruckholt Road, Mainyard Studios Office C05 Suite G1269, London, E10 5FA, United Kingdom'
+export const ADDRESS_PARTS = {
+  streetAddress: '102 Rookery Court, 80 Ruckholt Road, Mainyard Studios Office C05 Suite G1269',
+  addressLocality: 'London',
+  postalCode: 'E10 5FA',
+  addressCountry: 'GB',
+}
 export const CONTACT = 'info@metanetsoft.com'
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {

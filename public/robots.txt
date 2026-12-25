@@ -1,14 +1,4 @@
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: CCBot
-Allow: /
-
 Sitemap: https://metanetsoft.com/sitemap.xml
-# llms.txt: https://metanetsoft.com/llms.txt
